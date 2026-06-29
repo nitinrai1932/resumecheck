@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ResumeCheck — Free ATS Resume Scanner</title>
-  <meta name="description" content="Instantly check how well your resume passes ATS filters. Get a score, keyword analysis, and actionable fixes — free, no signup." />
+  <meta name="description" content="Instantly check how well your resume passes ATS filters. Get a score, keyword analysis, actionable fixes, and download an ATS-friendly resume — free, no signup." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- PDF.js for PDF reading -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
       --bg: #0a0a0f;
       --surface: #13131a;
@@ -24,377 +25,121 @@
       --muted: #8888aa;
       --radius: 12px;
     }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 15px;
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-
-    /* ── NAV ── */
-    nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 40px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      background: rgba(10,10,15,0.92);
-      backdrop-filter: blur(12px);
-      z-index: 100;
-    }
-    .logo {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
-    }
+    /* NAV */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(10,10,15,0.92); backdrop-filter: blur(12px); z-index: 100; }
+    .logo { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); text-decoration: none; }
     .logo span { color: var(--accent2); }
-    .nav-badge {
-      font-size: 11px;
-      background: rgba(108,99,255,0.15);
-      color: var(--accent2);
-      border: 1px solid rgba(108,99,255,0.3);
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
+    .nav-badge { font-size: 11px; background: rgba(108,99,255,0.15); color: var(--accent2); border: 1px solid rgba(108,99,255,0.3); padding: 4px 10px; border-radius: 20px; }
 
-    /* ── HERO ── */
-    .hero {
-      text-align: center;
-      padding: 80px 20px 60px;
-      max-width: 700px;
-      margin: 0 auto;
-    }
-    .hero-pill {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      background: rgba(108,99,255,0.1);
-      border: 1px solid rgba(108,99,255,0.25);
-      padding: 6px 16px;
-      border-radius: 20px;
-      margin-bottom: 28px;
-    }
-    h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 700;
-      line-height: 1.15;
-      margin-bottom: 20px;
-      letter-spacing: -0.02em;
-    }
-    h1 em {
-      font-style: normal;
-      background: linear-gradient(135deg, #6c63ff, #a78bfa, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero p {
-      font-size: 17px;
-      color: var(--muted);
-      max-width: 500px;
-      margin: 0 auto 16px;
-    }
-    .hero-stats {
-      display: flex;
-      gap: 32px;
-      justify-content: center;
-      margin-top: 32px;
-    }
+    /* HERO */
+    .hero { text-align: center; padding: 80px 20px 60px; max-width: 700px; margin: 0 auto; }
+    .hero-pill { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent2); background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.25); padding: 6px 16px; border-radius: 20px; margin-bottom: 28px; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 5vw, 52px); font-weight: 700; line-height: 1.15; margin-bottom: 20px; letter-spacing: -0.02em; }
+    h1 em { font-style: normal; background: linear-gradient(135deg, #6c63ff, #a78bfa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { font-size: 17px; color: var(--muted); max-width: 500px; margin: 0 auto 16px; }
+    .hero-stats { display: flex; gap: 32px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
     .stat { text-align: center; }
-    .stat-num {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); }
     .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* ── MAIN CARD ── */
-    .main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 20px 80px;
-    }
+    /* MAIN */
+    .main { max-width: 900px; margin: 0 auto; padding: 0 20px 80px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-    }
+    /* TABS */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .tab { flex: 1; padding: 16px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border: none; background: none; transition: all 0.2s; border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--accent2); border-bottom-color: var(--accent2); background: var(--surface); }
+    .tab:hover:not(.active) { color: var(--text); }
 
-    /* ── TABS ── */
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface2);
-    }
-    .tab {
-      flex: 1;
-      padding: 16px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: all 0.2s;
-      border-bottom: 2px solid transparent;
-    }
-    .tab.active {
-      color: var(--accent2);
-      border-bottom-color: var(--accent2);
-      background: var(--surface);
-    }
-    .tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.03); }
-
-    /* ── INPUT PANELS ── */
+    /* PANELS */
     .panel { display: none; padding: 28px; }
     .panel.active { display: block; }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    textarea {
-      width: 100%;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      padding: 16px;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s;
-      min-height: 180px;
-    }
+    .field-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 10px; }
+    textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; padding: 16px; resize: vertical; outline: none; transition: border-color 0.2s; min-height: 180px; }
     textarea:focus { border-color: var(--accent); }
     textarea::placeholder { color: var(--muted); }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
     @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
 
-    .upload-zone {
-      border: 2px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 48px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      background: var(--surface2);
-    }
-    .upload-zone:hover, .upload-zone.dragover {
-      border-color: var(--accent);
-      background: rgba(108,99,255,0.05);
-    }
+    /* UPLOAD ZONE */
+    .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 48px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface2); }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: rgba(108,99,255,0.05); }
     .upload-icon { font-size: 40px; margin-bottom: 12px; }
     .upload-zone p { color: var(--muted); font-size: 14px; }
     .upload-zone strong { color: var(--text); }
     #file-input { display: none; }
+    .file-types { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+    .file-type-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+    .file-type-badge.pdf { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+    .file-type-badge.docx { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+    .file-type-badge.txt { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
 
-    /* ── ANALYZE BTN ── */
-    .analyze-btn {
-      width: 100%;
-      padding: 16px;
-      background: linear-gradient(135deg, #6c63ff, #8b5cf6);
-      color: white;
-      border: none;
-      border-radius: var(--radius);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 20px;
-      transition: all 0.2s;
-      letter-spacing: 0.02em;
-    }
+    /* BTN */
+    .analyze-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #6c63ff, #8b5cf6); color: white; border: none; border-radius: var(--radius); font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
     .analyze-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(108,99,255,0.4); }
-    .analyze-btn:active { transform: translateY(0); }
     .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-    /* ── LOADING ── */
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 60px 20px;
-    }
+    /* LOADING */
+    .loading { display: none; text-align: center; padding: 60px 20px; }
     .loading.active { display: block; }
-    .spinner {
-      width: 48px; height: 48px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 20px;
-    }
+    .spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .loading-steps { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 20px; }
-    .loading-step {
-      font-size: 13px;
-      color: var(--muted);
-      opacity: 0;
-      animation: fadeIn 0.5s forwards;
-    }
+    .loading-step { font-size: 13px; color: var(--muted); opacity: 0; animation: fadeIn 0.5s forwards; margin: 6px 0; }
     .loading-step.active { color: var(--accent2); opacity: 1; }
     @keyframes fadeIn { to { opacity: 1; } }
 
-    /* ── RESULTS ── */
+    /* RESULTS */
     #results { display: none; padding: 28px; }
     #results.active { display: block; }
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .results-header h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; }
 
-    .score-header {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      background: var(--surface2);
-      border-radius: var(--radius);
-      padding: 24px 28px;
-      margin-bottom: 28px;
-      border: 1px solid var(--border);
-    }
-    .score-circle {
-      width: 100px; height: 100px;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border: 3px solid;
-      position: relative;
-    }
+    /* SCORE */
+    .score-header { display: flex; align-items: center; gap: 28px; background: var(--surface2); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 28px; border: 1px solid var(--border); flex-wrap: wrap; }
+    .score-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; border: 3px solid; }
     .score-circle.high { border-color: var(--green); background: rgba(34,197,94,0.08); }
     .score-circle.mid { border-color: var(--yellow); background: rgba(245,158,11,0.08); }
     .score-circle.low { border-color: var(--red); background: rgba(239,68,68,0.08); }
-    .score-num {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1;
-    }
+    .score-num { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; }
     .score-circle.high .score-num { color: var(--green); }
     .score-circle.mid .score-num { color: var(--yellow); }
     .score-circle.low .score-num { color: var(--red); }
     .score-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .score-info h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 22px;
-      margin-bottom: 6px;
-    }
+    .score-info h2 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; margin-bottom: 6px; }
     .score-info p { color: var(--muted); font-size: 14px; }
 
-    /* ── METRICS GRID ── */
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
-    }
+    /* METRICS */
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
     @media (max-width: 600px) { .metrics { grid-template-columns: 1fr 1fr; } }
-
-    .metric {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      text-align: center;
-    }
-    .metric-val {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
+    .metric { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; }
+    .metric-val { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; margin-bottom: 4px; }
     .metric-name { font-size: 12px; color: var(--muted); }
 
-    /* ── SECTIONS ── */
+    /* SECTION TITLE */
     .section { margin-bottom: 24px; }
-    .section-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .section-title::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
+    .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
-    /* ── ISSUES ── */
-    .issue {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 10px;
-      transition: border-color 0.2s;
-    }
-    .issue:hover { border-color: var(--border); }
+    /* ISSUES */
+    .issue { display: flex; align-items: flex-start; gap: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 10px; }
     .issue.critical { border-left: 3px solid var(--red); }
     .issue.warning { border-left: 3px solid var(--yellow); }
     .issue.good { border-left: 3px solid var(--green); }
-
     .issue-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
     .issue-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
     .issue-content p { font-size: 13px; color: var(--muted); line-height: 1.5; }
-    .issue-fix {
-      margin-top: 8px;
-      font-size: 12px;
-      background: rgba(108,99,255,0.1);
-      border: 1px solid rgba(108,99,255,0.2);
-      border-radius: 6px;
-      padding: 6px 10px;
-      color: var(--accent2);
-    }
+    .issue-fix { margin-top: 8px; font-size: 12px; background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.2); border-radius: 6px; padding: 6px 10px; color: var(--accent2); }
 
-    /* ── KEYWORDS ── */
+    /* KEYWORDS */
     .keyword-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .keyword {
-      font-size: 13px;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-weight: 500;
-    }
+    .keyword { font-size: 13px; padding: 5px 12px; border-radius: 20px; font-weight: 500; }
     .keyword.found { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); color: var(--green); }
     .keyword.missing { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: var(--red); }
 
-    /* ── PROGRESS BAR ── */
+    /* PROGRESS */
     .prog-row { margin-bottom: 14px; }
     .prog-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
     .prog-label span:last-child { color: var(--muted); }
@@ -404,72 +149,86 @@
     .prog-fill.mid { background: var(--yellow); }
     .prog-fill.low { background: var(--red); }
 
-    /* ── RECHECK BTN ── */
-    .recheck-btn {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--radius);
-      padding: 12px 24px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: all 0.2s;
-    }
-    .recheck-btn:hover { border-color: var(--accent); color: var(--accent2); }
+    /* ── ATS FRIENDLY SECTION ── */
+    .ats-box { background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(167,139,250,0.05)); border: 1px solid rgba(108,99,255,0.25); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    .ats-box h3 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin-bottom: 8px; }
+    .ats-box p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .ats-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .ats-btn { padding: 12px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; display: flex; align-items: center; gap: 8px; }
+    .ats-btn.primary { background: linear-gradient(135deg, #6c63ff, #8b5cf6); color: white; }
+    .ats-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.35); }
+    .ats-btn.secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+    .ats-btn.secondary:hover { border-color: var(--accent); color: var(--accent2); }
 
-    /* ── HOW IT WORKS ── */
-    .how { max-width: 860px; margin: 60px auto; padding: 0 20px; }
-    .how h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 28px;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 40px;
-    }
+    /* ATS RESUME PREVIEW */
+    #ats-preview-section { display: none; margin-bottom: 24px; }
+    .preview-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .preview-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; gap: 8px; }
+    .preview-header span { font-size: 13px; font-weight: 600; }
+    .download-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dl-btn { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+    .dl-btn.word { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+    .dl-btn.word:hover { background: rgba(59,130,246,0.25); }
+    .dl-btn.txt { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+    .dl-btn.txt:hover { background: rgba(34,197,94,0.25); }
+    .dl-btn.pdf { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+    .dl-btn.pdf:hover { background: rgba(239,68,68,0.25); }
+    #ats-resume-content { padding: 20px; font-size: 13px; line-height: 1.7; color: var(--text); white-space: pre-wrap; max-height: 400px; overflow-y: auto; font-family: 'Inter', monospace; }
+
+    /* TEMPLATES */
+    .templates-section { max-width: 900px; margin: 60px auto; padding: 0 20px; }
+    .templates-section h2 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+    .templates-section > p { text-align: center; color: var(--muted); font-size: 15px; margin-bottom: 40px; }
+    .templates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 700px) { .templates-grid { grid-template-columns: 1fr; } }
+    .template-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: border-color 0.2s; cursor: pointer; }
+    .template-card:hover { border-color: var(--accent); }
+    .template-preview { height: 180px; display: flex; flex-direction: column; padding: 16px; gap: 6px; position: relative; overflow: hidden; }
+    .t-line { height: 8px; border-radius: 4px; background: var(--border); }
+    .t-line.title { height: 14px; width: 60%; background: var(--accent2); opacity: 0.6; }
+    .t-line.sub { width: 40%; opacity: 0.4; }
+    .t-line.short { width: 30%; }
+    .t-line.medium { width: 55%; }
+    .t-line.long { width: 80%; }
+    .t-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .t-section-title { height: 6px; width: 25%; background: var(--accent); opacity: 0.5; border-radius: 4px; }
+    .template-info { padding: 16px; border-top: 1px solid var(--border); }
+    .template-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .template-info p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .template-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .template-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(108,99,255,0.1); color: var(--accent2); border: 1px solid rgba(108,99,255,0.2); }
+    .use-template-btn { width: 100%; padding: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .use-template-btn:hover { background: rgba(108,99,255,0.1); border-color: var(--accent); color: var(--accent2); }
+
+    /* HOW IT WORKS */
+    .how { max-width: 900px; margin: 20px auto 60px; padding: 0 20px; }
+    .how h2 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 40px; }
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
-    .step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-    }
-    .step-num {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 36px;
-      font-weight: 700;
-      color: var(--border);
-      margin-bottom: 12px;
-    }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .step-num { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; color: var(--border); margin-bottom: 12px; }
     .step h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
     .step p { font-size: 13px; color: var(--muted); line-height: 1.6; }
 
-    /* ── FOOTER ── */
-    footer {
-      text-align: center;
-      padding: 32px 20px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 13px;
-    }
+    /* MISC */
+    .recheck-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: all 0.2s; }
+    .recheck-btn:hover { border-color: var(--accent); color: var(--accent2); }
+    footer { text-align: center; padding: 32px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
     footer a { color: var(--accent2); text-decoration: none; }
-
-    /* ── COPY BTN ── */
-    .copy-report {
-      background: rgba(108,99,255,0.1);
-      border: 1px solid rgba(108,99,255,0.25);
-      color: var(--accent2);
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      float: right;
-      transition: all 0.2s;
-    }
+    .copy-report { background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.25); color: var(--accent2); border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .copy-report:hover { background: rgba(108,99,255,0.2); }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 700px; width: 100%; max-height: 80vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; }
+    .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px; }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 24px; }
+    .template-textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: 'Inter', monospace; font-size: 13px; padding: 16px; resize: vertical; outline: none; min-height: 400px; line-height: 1.7; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -479,59 +238,52 @@
   <span class="nav-badge">✦ Free &amp; Open Source</span>
 </nav>
 
-<!-- HERO -->
 <div class="hero">
   <div class="hero-pill">✦ ATS Resume Scanner</div>
   <h1>Will your resume pass<br><em>the ATS filter?</em></h1>
   <p>75% of resumes are rejected by bots before a human ever reads them. Find out where yours stands — in seconds.</p>
   <div class="hero-stats">
-    <div class="stat">
-      <div class="stat-num">75%</div>
-      <div class="stat-label">Resumes rejected by ATS</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num">6 sec</div>
-      <div class="stat-label">Average human review time</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num">100%</div>
-      <div class="stat-label">Free, no signup needed</div>
-    </div>
+    <div class="stat"><div class="stat-num">75%</div><div class="stat-label">Resumes rejected by ATS</div></div>
+    <div class="stat"><div class="stat-num">6 sec</div><div class="stat-label">Average human review time</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Free, no signup needed</div></div>
   </div>
 </div>
 
-<!-- MAIN TOOL -->
 <div class="main">
   <div class="card">
-    <!-- TABS -->
     <div class="tabs">
       <button class="tab active" onclick="switchTab('paste')">📋 Paste Resume</button>
       <button class="tab" onclick="switchTab('upload')">📁 Upload File</button>
     </div>
 
-    <!-- PASTE PANEL -->
+    <!-- PASTE -->
     <div class="panel active" id="panel-paste">
       <div class="two-col">
         <div>
           <div class="field-label">Your Resume Text</div>
-          <textarea id="resume-text" placeholder="Paste your full resume text here — include all sections: summary, experience, education, skills..." rows="10"></textarea>
+          <textarea id="resume-text" placeholder="Paste your full resume here — summary, experience, education, skills..." rows="10"></textarea>
         </div>
         <div>
-          <div class="field-label">Job Description (Optional but Recommended)</div>
-          <textarea id="job-desc" placeholder="Paste the job description you're applying for. This lets us check keyword match..." rows="10"></textarea>
+          <div class="field-label">Job Description (Optional — for keyword match)</div>
+          <textarea id="job-desc" placeholder="Paste the job description you're applying for..." rows="10"></textarea>
         </div>
       </div>
       <button class="analyze-btn" onclick="analyze()">⚡ Analyze My Resume</button>
     </div>
 
-    <!-- UPLOAD PANEL -->
+    <!-- UPLOAD -->
     <div class="panel" id="panel-upload">
       <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
         <div class="upload-icon">📄</div>
         <p><strong>Click to upload</strong> or drag &amp; drop</p>
-        <p style="margin-top:6px; font-size:12px;">Supports .txt files (PDF support coming soon)</p>
+        <div class="file-types">
+          <span class="file-type-badge pdf">PDF</span>
+          <span class="file-type-badge docx">DOCX / DOC</span>
+          <span class="file-type-badge txt">TXT</span>
+        </div>
       </div>
-      <input type="file" id="file-input" accept=".txt,.text" onchange="handleFile(this)" />
+      <input type="file" id="file-input" accept=".txt,.text,.pdf,.doc,.docx" onchange="handleFile(this)" />
+      <div id="file-status" style="margin-top:10px; font-size:13px; color:var(--green); display:none;"></div>
       <div class="field-label" style="margin-top:20px;">Job Description (Optional)</div>
       <textarea id="job-desc-upload" placeholder="Paste the job description for keyword matching..." rows="5"></textarea>
       <button class="analyze-btn" onclick="analyzeUpload()">⚡ Analyze My Resume</button>
@@ -541,23 +293,22 @@
     <div class="loading" id="loading">
       <div class="spinner"></div>
       <p style="color:var(--muted); font-size:14px;">Analyzing your resume...</p>
-      <div class="loading-steps">
-        <div class="loading-step" id="step1">🔍 Checking document structure...</div>
-        <div class="loading-step" id="step2" style="animation-delay:1.2s">📊 Scoring ATS compatibility...</div>
-        <div class="loading-step" id="step3" style="animation-delay:2.4s">🔑 Matching keywords...</div>
-        <div class="loading-step" id="step4" style="animation-delay:3.2s">💡 Generating recommendations...</div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:20px;">
+        <div class="loading-step" id="step1">🔍 Reading document...</div>
+        <div class="loading-step" id="step2" style="animation-delay:1s">📊 Scoring ATS compatibility...</div>
+        <div class="loading-step" id="step3" style="animation-delay:2s">🔑 Matching keywords...</div>
+        <div class="loading-step" id="step4" style="animation-delay:3s">💡 Generating recommendations...</div>
       </div>
     </div>
 
     <!-- RESULTS -->
     <div id="results">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
-        <h2 style="font-family:'Space Grotesk',sans-serif; font-size:18px;">Your ATS Report</h2>
+      <div class="results-header">
+        <h2>Your ATS Report</h2>
         <button class="copy-report" onclick="copyReport()">📋 Copy Report</button>
       </div>
 
-      <!-- Score -->
-      <div class="score-header" id="score-header">
+      <div class="score-header">
         <div class="score-circle" id="score-circle">
           <div class="score-num" id="score-display">--</div>
           <div class="score-label">/ 100</div>
@@ -568,26 +319,48 @@
         </div>
       </div>
 
-      <!-- Metrics -->
       <div class="metrics" id="metrics-grid"></div>
 
-      <!-- Category Scores -->
+      <!-- ATS FRIENDLY BOX -->
+      <div class="ats-box">
+        <h3>🚀 Get an ATS-Friendly Resume</h3>
+        <p>Let us auto-fix your resume — we'll restructure it with proper sections, action verbs, and ATS-compatible formatting. Then download as Word, PDF, or plain text.</p>
+        <div class="ats-actions">
+          <button class="ats-btn primary" onclick="generateATSResume()">✨ Generate ATS Resume</button>
+          <button class="ats-btn secondary" onclick="scrollToTemplates()">📋 Use a Template Instead</button>
+        </div>
+      </div>
+
+      <!-- ATS RESUME PREVIEW -->
+      <div id="ats-preview-section">
+        <div class="section-title">Your ATS-Friendly Resume</div>
+        <div class="preview-box">
+          <div class="preview-header">
+            <span>✅ ATS-Optimized Version</span>
+            <div class="download-btns">
+              <button class="dl-btn word" onclick="downloadWord()">⬇ Download .docx</button>
+              <button class="dl-btn txt" onclick="downloadTxt()">⬇ Download .txt</button>
+              <button class="dl-btn pdf" onclick="downloadPDF()">⬇ Download PDF</button>
+            </div>
+          </div>
+          <div id="ats-resume-content"></div>
+        </div>
+      </div>
+
       <div class="section">
         <div class="section-title">Category Breakdown</div>
         <div id="category-bars"></div>
       </div>
 
-      <!-- Issues -->
       <div class="section">
         <div class="section-title">Issues Found</div>
         <div id="issues-list"></div>
       </div>
 
-      <!-- Keywords -->
       <div class="section" id="keyword-section" style="display:none">
         <div class="section-title">Keyword Match</div>
         <div id="keyword-found" style="margin-bottom:12px;"></div>
-        <div class="field-label" style="margin-bottom:8px; margin-top:16px; color: var(--red);">Missing Keywords</div>
+        <div class="field-label" style="margin-bottom:8px;margin-top:16px;color:var(--red)">Missing Keywords</div>
         <div id="keyword-missing"></div>
       </div>
 
@@ -596,25 +369,20 @@
   </div>
 </div>
 
+<!-- TEMPLATES SECTION -->
+<div class="templates-section" id="templates-section">
+  <h2>📋 ATS Resume Templates</h2>
+  <p>Start from a clean, ATS-tested template. Click to preview and customize.</p>
+  <div class="templates-grid" id="templates-grid"></div>
+</div>
+
 <!-- HOW IT WORKS -->
 <div class="how">
   <h2>How it works</h2>
   <div class="steps">
-    <div class="step">
-      <div class="step-num">01</div>
-      <h3>Paste or Upload</h3>
-      <p>Add your resume text and optionally the job description you're targeting.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">02</div>
-      <h3>AI Analysis</h3>
-      <p>Our engine checks format, keywords, sections, length, and ATS compatibility rules.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">03</div>
-      <h3>Fix &amp; Reapply</h3>
-      <p>Get a detailed score, specific issues, and actionable fixes you can apply immediately.</p>
-    </div>
+    <div class="step"><div class="step-num">01</div><h3>Upload or Paste</h3><p>Add your resume as PDF, DOCX, TXT or paste text directly. Add a job description for keyword matching.</p></div>
+    <div class="step"><div class="step-num">02</div><h3>AI Analysis</h3><p>Our engine checks format, keywords, sections, length, action verbs, and 20+ ATS compatibility rules.</p></div>
+    <div class="step"><div class="step-num">03</div><h3>Fix &amp; Download</h3><p>Get a score, fix issues, generate an ATS-friendly version, and download as Word, PDF, or TXT.</p></div>
   </div>
 </div>
 
@@ -622,43 +390,125 @@
   <p>Built by <a href="https://github.com/nitinrai1932" target="_blank">Nitin Rai</a> · Open Source on <a href="https://github.com/nitinrai1932/resumecheck" target="_blank">GitHub</a> · Free forever</p>
 </footer>
 
+<!-- TEMPLATE MODAL -->
+<div class="modal-overlay" id="template-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Resume Template</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Edit this template with your information, then copy or download.</p>
+      <textarea class="template-textarea" id="modal-content" rows="20"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="dl-btn word" onclick="downloadTemplateWord()">⬇ Download .docx</button>
+      <button class="dl-btn txt" onclick="downloadTemplateTxt()">⬇ Download .txt</button>
+      <button class="dl-btn pdf" onclick="downloadTemplatePDF()">⬇ Download PDF</button>
+      <button class="ats-btn secondary" style="margin-left:auto" onclick="useTemplateForAnalysis()">⚡ Analyze This Resume</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// ── TAB SWITCHING ──────────────────────────────────────
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach((t, i) => {
-    t.classList.toggle('active', (i === 0 && tab === 'paste') || (i === 1 && tab === 'upload'));
-  });
-  document.getElementById('panel-paste').classList.toggle('active', tab === 'paste');
-  document.getElementById('panel-upload').classList.toggle('active', tab === 'upload');
+// ── PDF.js setup ──
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-// ── FILE UPLOAD ────────────────────────────────────────
-function handleFile(input) {
+// ── TAB SWITCH ──
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i===0&&tab==='paste')||(i===1&&tab==='upload')));
+  document.getElementById('panel-paste').classList.toggle('active', tab==='paste');
+  document.getElementById('panel-upload').classList.toggle('active', tab==='upload');
+}
+
+// ── FILE UPLOAD ──
+async function handleFile(input) {
   const file = input.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById('resume-text').value = e.target.result;
+  const status = document.getElementById('file-status');
+  status.style.display = 'block';
+  status.textContent = '⏳ Reading file...';
+
+  try {
+    let text = '';
+    const ext = file.name.split('.').pop().toLowerCase();
+
+    if (ext === 'txt' || ext === 'text') {
+      text = await file.text();
+    } else if (ext === 'pdf') {
+      text = await extractPDF(file);
+    } else if (ext === 'docx' || ext === 'doc') {
+      text = await extractDOCX(file);
+    } else {
+      status.style.color = 'var(--red)';
+      status.textContent = '❌ Unsupported file type. Please use PDF, DOCX, or TXT.';
+      return;
+    }
+
+    if (text.trim().length < 50) {
+      status.style.color = 'var(--yellow)';
+      status.textContent = '⚠️ Could not extract much text. Try pasting manually.';
+      return;
+    }
+
+    document.getElementById('resume-text').value = text;
+    status.style.color = 'var(--green)';
+    status.textContent = `✅ Loaded: ${file.name} (${text.split(/\s+/).length} words)`;
     switchTab('paste');
-  };
-  reader.readAsText(file);
+  } catch (err) {
+    status.style.color = 'var(--red)';
+    status.textContent = '❌ Error reading file. Try pasting text manually.';
+    console.error(err);
+  }
+}
+
+async function extractPDF(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(s => s.str).join(' ') + '\n';
+  }
+  return text;
+}
+
+async function extractDOCX(file) {
+  // Read DOCX as arraybuffer and extract raw text from XML
+  const arrayBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  // DOCX is a zip — find word/document.xml content
+  // Simple approach: find readable text between XML tags
+  const decoder = new TextDecoder('utf-8');
+  let raw = '';
+  try {
+    // Try to decode and find text runs
+    raw = decoder.decode(bytes);
+  } catch(e) {
+    raw = String.fromCharCode(...bytes);
+  }
+  // Extract text from XML w:t tags (Word text runs)
+  const matches = raw.match(/<w:t[^>]*>([^<]+)<\/w:t>/g) || [];
+  if (matches.length > 0) {
+    return matches.map(m => m.replace(/<[^>]+>/g, '')).join(' ');
+  }
+  // Fallback: strip all XML and return readable chars
+  return raw.replace(/<[^>]+>/g, ' ').replace(/[^\x20-\x7E\n]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 const zone = document.getElementById('upload-zone');
 zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
 zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
 zone.addEventListener('drop', e => {
-  e.preventDefault();
-  zone.classList.remove('dragover');
+  e.preventDefault(); zone.classList.remove('dragover');
   const file = e.dataTransfer.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => { document.getElementById('resume-text').value = ev.target.result; switchTab('paste'); };
-    reader.readAsText(file);
-  }
+  if (file) { document.getElementById('file-input').files; handleFile({ files: [file] }); }
 });
 
-// ── ANALYSIS ENGINE ────────────────────────────────────
+// ── ANALYZE ──
 function analyzeUpload() {
   const jd = document.getElementById('job-desc-upload').value;
   if (jd) document.getElementById('job-desc').value = jd;
@@ -667,45 +517,36 @@ function analyzeUpload() {
 
 function analyze() {
   const resume = document.getElementById('resume-text').value.trim();
-  if (resume.length < 100) {
-    alert('Please paste your resume text first (at least a few lines).');
-    return;
-  }
+  if (resume.length < 80) { alert('Please add your resume text first.'); return; }
 
-  // Show loading
   document.getElementById('panel-paste').classList.remove('active');
   document.getElementById('panel-upload').classList.remove('active');
-  document.getElementById('results').classList.remove('active');
   document.getElementById('results').style.display = 'none';
   const loading = document.getElementById('loading');
-  loading.classList.add('active');
-  loading.style.display = 'block';
+  loading.classList.add('active'); loading.style.display = 'block';
+  document.getElementById('ats-preview-section').style.display = 'none';
 
-  // Animate steps
   ['step1','step2','step3','step4'].forEach((id, i) => {
-    setTimeout(() => {
-      document.getElementById(id).classList.add('active');
-    }, i * 900);
+    setTimeout(() => document.getElementById(id).classList.add('active'), i * 900);
   });
 
-  // Run analysis after delay
   setTimeout(() => {
     const jobDesc = document.getElementById('job-desc').value.trim();
     const data = runAnalysis(resume, jobDesc);
-    loading.classList.remove('active');
-    loading.style.display = 'none';
+    loading.classList.remove('active'); loading.style.display = 'none';
     renderResults(data);
+    window._resumeText = resume;
   }, 3800);
 }
 
-// ── CORE ANALYSIS LOGIC ───────────────────────────────
+// ── CORE ANALYSIS ──
+const stopwords = new Set(['that','this','with','from','have','been','were','will','your','their','they','about','which','when','what','also','into','than','more','some','would','there','could','other','these','those','then','such','most','both','each','after','over','only','very','just','like','make','even','where','back','much','well','through','should','using','used','work','team','year','years']);
+
 function runAnalysis(resume, jobDesc) {
   const lower = resume.toLowerCase();
   const words = resume.split(/\s+/).filter(Boolean);
   const wordCount = words.length;
-  const lines = resume.split('\n').filter(l => l.trim());
 
-  // Section detection
   const sections = {
     contact: /email|phone|linkedin|github|@|mobile|\+\d/i.test(resume),
     summary: /summary|objective|profile|about me|professional summary/i.test(resume),
@@ -715,7 +556,6 @@ function runAnalysis(resume, jobDesc) {
     achievements: /achievement|award|recognition|certified|certification|accomplishment/i.test(resume),
   };
 
-  // Formatting issues
   const hasEmail = /[\w.-]+@[\w.-]+\.\w+/.test(resume);
   const hasPhone = /(\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\+91[\s-]?\d{10}/.test(resume);
   const hasLinkedIn = /linkedin/i.test(resume);
@@ -723,232 +563,477 @@ function runAnalysis(resume, jobDesc) {
   const hasBullets = /^[\s]*[•\-\*\→]/m.test(resume);
   const hasMetrics = /\d+%|\d+x|\$[\d,]+|\d+\s*(million|thousand|users|clients|projects|years)/i.test(resume);
   const hasDates = /\d{4}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i.test(resume);
-  const hasActionVerbs = /\b(led|built|created|developed|managed|increased|reduced|improved|launched|designed|implemented|delivered|achieved|optimized|automated|collaborated)\b/i.test(resume);
+  const hasActionVerbs = /\b(led|built|created|developed|managed|increased|reduced|improved|launched|designed|implemented|delivered|achieved|optimized|automated|collaborated|engineered|spearheaded|drove|scaled)\b/i.test(resume);
   const tooLong = wordCount > 800;
   const tooShort = wordCount < 200;
 
-  // Keyword matching
   let keywordData = null;
   if (jobDesc.length > 50) {
     const jdWords = jobDesc.toLowerCase().match(/\b\w{4,}\b/g) || [];
     const jdFreq = {};
-    jdWords.forEach(w => { jdFreq[w] = (jdFreq[w] || 0) + 1; });
-    const topJD = Object.entries(jdFreq)
-      .filter(([w]) => !stopwords.has(w))
-      .sort((a,b) => b[1]-a[1])
-      .slice(0, 20)
-      .map(([w]) => w);
-
-    const found = topJD.filter(w => lower.includes(w));
-    const missing = topJD.filter(w => !lower.includes(w));
-    keywordData = { found, missing, score: Math.round((found.length / topJD.length) * 100) };
+    jdWords.forEach(w => { jdFreq[w] = (jdFreq[w]||0)+1; });
+    const topJD = Object.entries(jdFreq).filter(([w])=>!stopwords.has(w)).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([w])=>w);
+    const found = topJD.filter(w=>lower.includes(w));
+    const missing = topJD.filter(w=>!lower.includes(w));
+    keywordData = { found, missing, score: Math.round((found.length/topJD.length)*100) };
   }
 
-  // Scoring
-  let score = 0;
+  const sectionCount = Object.values(sections).filter(Boolean).length;
   const breakdown = {
-    sections: 0,    // max 25
-    format: 0,      // max 25
-    content: 0,     // max 25
-    keywords: 0,    // max 25
+    sections: Math.round((sectionCount/6)*25),
+    format: Math.min(25, (hasEmail?5:0)+(hasPhone?4:0)+(hasLinkedIn?4:0)+(hasBullets?6:0)+(hasDates?4:0)+((!tooLong&&!tooShort)?2:0)),
+    content: Math.min(25, (hasMetrics?10:0)+(hasActionVerbs?8:0)+(hasGitHub?4:0)+(sections.achievements?3:0)),
+    keywords: 0
   };
 
-  // Sections (25pts)
-  const sectionCount = Object.values(sections).filter(Boolean).length;
-  breakdown.sections = Math.round((sectionCount / 6) * 25);
-
-  // Format (25pts)
-  let fmtPts = 0;
-  if (hasEmail) fmtPts += 5;
-  if (hasPhone) fmtPts += 4;
-  if (hasLinkedIn) fmtPts += 4;
-  if (hasBullets) fmtPts += 6;
-  if (hasDates) fmtPts += 4;
-  if (!tooLong && !tooShort) fmtPts += 2;
-  breakdown.format = Math.min(25, fmtPts);
-
-  // Content quality (25pts)
-  let cntPts = 0;
-  if (hasMetrics) cntPts += 10;
-  if (hasActionVerbs) cntPts += 8;
-  if (hasGitHub) cntPts += 4;
-  if (sections.achievements) cntPts += 3;
-  breakdown.content = Math.min(25, cntPts);
-
-  // Keywords (25pts)
   if (keywordData) {
-    breakdown.keywords = Math.round((keywordData.score / 100) * 25);
+    breakdown.keywords = Math.round((keywordData.score/100)*25);
   } else {
-    // no JD — partial credit for general tech keywords
-    const techKeywords = ['python','javascript','react','node','sql','api','git','docker','aws','agile','scrum','rest','json','html','css'];
-    const found = techKeywords.filter(k => lower.includes(k));
-    breakdown.keywords = Math.round((found.length / techKeywords.length) * 20); // max 20 without JD
+    const tech = ['python','javascript','react','node','sql','api','git','docker','aws','agile','rest','json','html','css'];
+    breakdown.keywords = Math.round((tech.filter(k=>lower.includes(k)).length/tech.length)*20);
   }
 
-  score = breakdown.sections + breakdown.format + breakdown.content + breakdown.keywords;
+  const score = breakdown.sections + breakdown.format + breakdown.content + breakdown.keywords;
 
-  // Build issues list
   const issues = [];
+  if (!hasEmail) issues.push({type:'critical',icon:'❌',title:'No email address found',desc:'ATS cannot process your application without contact information.',fix:'Add your email at the very top of the resume.'});
+  if (!sections.summary) issues.push({type:'warning',icon:'⚠️',title:'No professional summary',desc:'A 2-3 line summary helps ATS categorize your profile.',fix:'Add a "Professional Summary" section with your role, years of experience, and top skills.'});
+  if (!sections.experience) issues.push({type:'critical',icon:'❌',title:'Work experience section not detected',desc:'ATS looks for a clear "Experience" heading.',fix:'Use heading: "Work Experience" or "Professional Experience".'});
+  if (!sections.skills) issues.push({type:'critical',icon:'❌',title:'Skills section missing',desc:'ATS heavily relies on a dedicated skills section.',fix:'Add a "Technical Skills" section with comma-separated or bulleted skills.'});
+  if (!hasMetrics) issues.push({type:'warning',icon:'⚠️',title:'No measurable achievements',desc:'Quantified results increase ATS score and impress recruiters.',fix:'Add: "Increased sales by 30%", "Built app with 10K+ users", "Reduced load time by 2x".'});
+  if (!hasActionVerbs) issues.push({type:'warning',icon:'⚠️',title:'Weak action verbs',desc:'ATS ranks resumes higher with strong action verbs.',fix:'Start bullets with: Led, Built, Developed, Increased, Launched, Delivered, Optimized.'});
+  if (!hasBullets) issues.push({type:'warning',icon:'⚠️',title:'No bullet points',desc:'Paragraphs are harder for ATS to parse.',fix:'Break experience into 3-5 bullet points per role.'});
+  if (tooLong) issues.push({type:'warning',icon:'⚠️',title:'Resume too long',desc:`~${wordCount} words detected. ATS prefers under 700 words.`,fix:'Remove roles 10+ years old, trim descriptions to 3-4 bullets each.'});
+  if (tooShort) issues.push({type:'warning',icon:'⚠️',title:'Resume too short',desc:`Only ~${wordCount} words. Thin resumes may be filtered.`,fix:'Expand your experience, skills, and achievements sections.'});
+  if (!hasDates) issues.push({type:'warning',icon:'⚠️',title:'Employment dates missing',desc:'ATS calculates total experience from dates.',fix:'Add: "Jan 2022 – Present" format for each role.'});
+  if (!hasLinkedIn) issues.push({type:'good',icon:'💡',title:'LinkedIn URL missing',desc:'Most recruiters verify LinkedIn.',fix:'Add your LinkedIn URL to the contact section.'});
+  if (score >= 70) issues.push({type:'good',icon:'✅',title:'Above-average ATS score',desc:'Your resume performs better than most. Focus on keywords for specific roles.'});
+  if (hasMetrics && hasActionVerbs) issues.push({type:'good',icon:'✅',title:'Strong experience section',desc:'Metrics + action verbs = exactly what ATS and recruiters love.'});
 
-  if (!sections.contact || !hasEmail)
-    issues.push({ type: 'critical', icon: '❌', title: 'Missing contact information', desc: 'ATS needs your email and phone number to process your application.', fix: 'Add your email, phone, city, and LinkedIn URL at the top.' });
-  if (!sections.summary)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'No professional summary', desc: 'A 2-3 line summary helps ATS categorize your profile correctly.', fix: 'Add a "Professional Summary" section at the top with your role, years of experience, and key skills.' });
-  if (!sections.experience)
-    issues.push({ type: 'critical', icon: '❌', title: 'Work experience section not detected', desc: 'ATS looks for clear "Experience" or "Work History" headings.', fix: 'Use a clear heading like "Work Experience" or "Professional Experience".' });
-  if (!sections.skills)
-    issues.push({ type: 'critical', icon: '❌', title: 'Skills section missing', desc: 'ATS heavily relies on a dedicated skills section for keyword matching.', fix: 'Add a "Skills" or "Technical Skills" section with a comma-separated or bulleted list.' });
-  if (!hasMetrics)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'No measurable achievements', desc: 'Resumes with numbers perform significantly better with both ATS and humans.', fix: 'Add metrics: "Increased sales by 30%", "Built app with 10,000+ users", "Reduced load time by 2x".' });
-  if (!hasActionVerbs)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'Weak action verbs', desc: 'ATS ranks resumes higher when bullet points start with strong action verbs.', fix: 'Start bullets with: Led, Built, Developed, Increased, Reduced, Launched, Designed, Delivered.' });
-  if (!hasBullets)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'No bullet points detected', desc: 'Long paragraphs are harder for ATS to parse. Use bullets for experience.', fix: 'Break experience descriptions into 3-5 bullet points per role.' });
-  if (tooLong)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'Resume too long', desc: `Your resume is ~${wordCount} words. ATS prefers under 700 words (1-2 pages).`, fix: 'Remove older roles (10+ years), trim descriptions, focus on last 3-5 positions.' });
-  if (tooShort)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'Resume too short', desc: `Only ~${wordCount} words detected. Thin resumes may be filtered out.`, fix: 'Add more detail to your experience, skills, and achievements.' });
-  if (!hasDates)
-    issues.push({ type: 'warning', icon: '⚠️', title: 'Employment dates unclear', desc: 'ATS checks employment dates to calculate experience duration.', fix: 'Add clear dates for each role: "Jan 2022 – Present" or "2020 – 2022".' });
-  if (!hasLinkedIn)
-    issues.push({ type: 'good', icon: '💡', title: 'LinkedIn URL not found', desc: 'Many ATS and recruiters check LinkedIn.', fix: 'Add your LinkedIn profile URL to the contact section.' });
-  if (!hasGitHub && lower.includes('developer') || lower.includes('engineer') || lower.includes('programmer'))
-    issues.push({ type: 'good', icon: '💡', title: 'GitHub link missing (for tech roles)', desc: 'For developer roles, a GitHub profile greatly strengthens your application.', fix: 'Add your GitHub URL: github.com/nitinrai1932' });
-
-  // Good things
-  if (sections.experience && hasMetrics && hasActionVerbs)
-    issues.push({ type: 'good', icon: '✅', title: 'Strong experience section', desc: 'Your experience section has metrics and action verbs — this is exactly what ATS and recruiters look for.' });
-  if (score >= 70)
-    issues.push({ type: 'good', icon: '✅', title: 'Above-average ATS score', desc: 'Your resume is performing better than most. Focus on keyword optimization for specific roles.' });
-
-  return { score, breakdown, sections, wordCount, hasEmail, hasPhone, hasLinkedIn, issues, keywordData };
+  return { score, breakdown, sections, wordCount, hasEmail, hasPhone, hasLinkedIn, hasGitHub, hasBullets, hasMetrics, hasActionVerbs, hasDates, issues, keywordData, resume };
 }
 
-const stopwords = new Set(['that','this','with','from','have','been','were','will','your','their','they','about','which','when','what','also','into','than','more','some','would','there','could','other','these','those','then','such','most','both','each','after','over','only','very','just','like','make','even','where','back','much','well','through']);
-
-// ── RENDER RESULTS ────────────────────────────────────
+// ── RENDER ──
 function renderResults(data) {
   const { score, breakdown, wordCount, issues, keywordData } = data;
+  window._lastData = data;
 
-  // Score circle
-  const circle = document.getElementById('score-circle');
-  const cls = score >= 70 ? 'high' : score >= 45 ? 'mid' : 'low';
-  circle.className = 'score-circle ' + cls;
+  const cls = score>=70?'high':score>=45?'mid':'low';
+  document.getElementById('score-circle').className = 'score-circle '+cls;
   document.getElementById('score-display').textContent = score;
+  document.getElementById('score-title').textContent = {high:'Strong ATS Profile',mid:'Needs Improvement',low:'High Risk of Rejection'}[cls];
+  document.getElementById('score-desc').textContent = {
+    high:'Your resume is well-optimized. Review issues below to push even further.',
+    mid:'Will pass some ATS filters but miss others. Fix the issues below.',
+    low:'Likely to be filtered before a human sees it. Address critical issues urgently.'
+  }[cls];
 
-  const titles = { high: 'Strong ATS Profile', mid: 'Needs Improvement', low: 'High Risk of Rejection' };
-  const descs = {
-    high: 'Your resume is well-optimized for ATS filters. Review specific issues below to push further.',
-    mid: 'Your resume will pass some ATS filters but miss others. Fix the issues below to improve your chances.',
-    low: 'Your resume is likely to be filtered out before a human sees it. Address the critical issues below urgently.'
-  };
-  document.getElementById('score-title').textContent = titles[cls];
-  document.getElementById('score-desc').textContent = descs[cls];
-
-  // Metrics
-  const metricsEl = document.getElementById('metrics-grid');
-  const kw = keywordData ? keywordData.score + '%' : 'N/A';
-  const kwColor = keywordData ? (keywordData.score >= 60 ? 'var(--green)' : keywordData.score >= 30 ? 'var(--yellow)' : 'var(--red)') : 'var(--muted)';
-  metricsEl.innerHTML = `
+  const kw = keywordData ? keywordData.score+'%' : 'N/A';
+  const kwColor = keywordData ? (keywordData.score>=60?'var(--green)':keywordData.score>=30?'var(--yellow)':'var(--red)') : 'var(--muted)';
+  document.getElementById('metrics-grid').innerHTML = `
     <div class="metric"><div class="metric-val" style="color:${score>=70?'var(--green)':score>=45?'var(--yellow)':'var(--red)'}">${score}</div><div class="metric-name">ATS Score</div></div>
-    <div class="metric"><div class="metric-val" style="color:var(--text)">${wordCount}</div><div class="metric-name">Word Count</div></div>
-    <div class="metric"><div class="metric-val" style="color:${kwColor}">${kw}</div><div class="metric-name">Keyword Match</div></div>
-  `;
+    <div class="metric"><div class="metric-val">${wordCount}</div><div class="metric-name">Word Count</div></div>
+    <div class="metric"><div class="metric-val" style="color:${kwColor}">${kw}</div><div class="metric-name">Keyword Match</div></div>`;
 
-  // Category bars
-  const bars = document.getElementById('category-bars');
   const cats = [
-    { name: 'Sections & Structure', val: breakdown.sections, max: 25 },
-    { name: 'Format & Contact', val: breakdown.format, max: 25 },
-    { name: 'Content Quality', val: breakdown.content, max: 25 },
-    { name: 'Keyword Relevance', val: breakdown.keywords, max: 25 },
+    {name:'Sections & Structure',val:breakdown.sections,max:25},
+    {name:'Format & Contact',val:breakdown.format,max:25},
+    {name:'Content Quality',val:breakdown.content,max:25},
+    {name:'Keyword Relevance',val:breakdown.keywords,max:25},
   ];
-  bars.innerHTML = cats.map(c => {
-    const pct = Math.round((c.val / c.max) * 100);
-    const cls = pct >= 70 ? 'high' : pct >= 40 ? 'mid' : 'low';
-    return `<div class="prog-row">
-      <div class="prog-label"><span>${c.name}</span><span>${c.val}/${c.max}</span></div>
-      <div class="prog-track"><div class="prog-fill ${cls}" style="width:${pct}%"></div></div>
-    </div>`;
+  document.getElementById('category-bars').innerHTML = cats.map(c => {
+    const pct = Math.round((c.val/c.max)*100);
+    const fc = pct>=70?'high':pct>=40?'mid':'low';
+    return `<div class="prog-row"><div class="prog-label"><span>${c.name}</span><span>${c.val}/${c.max}</span></div><div class="prog-track"><div class="prog-fill ${fc}" style="width:${pct}%"></div></div></div>`;
   }).join('');
 
-  // Issues
-  const issueEl = document.getElementById('issues-list');
-  issueEl.innerHTML = issues.map(i => `
+  document.getElementById('issues-list').innerHTML = issues.map(i => `
     <div class="issue ${i.type}">
       <div class="issue-icon">${i.icon}</div>
       <div class="issue-content">
-        <h4>${i.title}</h4>
-        <p>${i.desc}</p>
-        ${i.fix ? `<div class="issue-fix">💡 Fix: ${i.fix}</div>` : ''}
+        <h4>${i.title}</h4><p>${i.desc}</p>
+        ${i.fix?`<div class="issue-fix">💡 Fix: ${i.fix}</div>`:''}
       </div>
-    </div>
-  `).join('');
+    </div>`).join('');
 
-  // Keywords
   if (keywordData) {
-    document.getElementById('keyword-section').style.display = 'block';
-    document.getElementById('keyword-found').innerHTML =
-      `<div class="field-label" style="margin-bottom:8px; color:var(--green)">Found Keywords (${keywordData.found.length})</div>` +
-      `<div class="keyword-grid">${keywordData.found.map(k => `<span class="keyword found">✓ ${k}</span>`).join('')}</div>`;
-    document.getElementById('keyword-missing').innerHTML =
-      `<div class="keyword-grid">${keywordData.missing.map(k => `<span class="keyword missing">✗ ${k}</span>`).join('')}</div>`;
+    document.getElementById('keyword-section').style.display='block';
+    document.getElementById('keyword-found').innerHTML = `<div class="field-label" style="margin-bottom:8px;color:var(--green)">Found (${keywordData.found.length})</div><div class="keyword-grid">${keywordData.found.map(k=>`<span class="keyword found">✓ ${k}</span>`).join('')}</div>`;
+    document.getElementById('keyword-missing').innerHTML = `<div class="keyword-grid">${keywordData.missing.map(k=>`<span class="keyword missing">✗ ${k}</span>`).join('')}</div>`;
   } else {
-    document.getElementById('keyword-section').style.display = 'none';
+    document.getElementById('keyword-section').style.display='none';
   }
 
-  // Show results
-  const resultsEl = document.getElementById('results');
-  resultsEl.style.display = 'block';
-  resultsEl.classList.add('active');
-
-  // Animate bars
-  setTimeout(() => {
-    document.querySelectorAll('.prog-fill').forEach(el => {
-      const w = el.style.width;
-      el.style.width = '0';
-      setTimeout(() => { el.style.width = w; }, 50);
-    });
-  }, 100);
-
-  window._lastData = data;
+  document.getElementById('results').style.display='block';
+  setTimeout(()=>{document.querySelectorAll('.prog-fill').forEach(el=>{const w=el.style.width;el.style.width='0';setTimeout(()=>{el.style.width=w;},50);});},100);
 }
 
-function reset() {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('results').classList.remove('active');
-  document.getElementById('panel-paste').classList.add('active');
-  document.getElementById('resume-text').value = '';
-  document.getElementById('job-desc').value = '';
-  ['step1','step2','step3','step4'].forEach(id => document.getElementById(id).classList.remove('active'));
+// ── GENERATE ATS RESUME ──
+function generateATSResume() {
+  const data = window._lastData;
+  if (!data) return;
+  const resume = data.resume || window._resumeText || '';
+  const lines = resume.split('\n').map(l=>l.trim()).filter(Boolean);
+
+  // Extract name (first non-empty line)
+  const name = lines[0] || 'YOUR NAME';
+
+  // Extract email and phone
+  const emailMatch = resume.match(/[\w.-]+@[\w.-]+\.\w+/);
+  const phoneMatch = resume.match(/(\+\d[\d\s\-()]{8,}|\d{10})/);
+  const linkedinMatch = resume.match(/linkedin\.com\/in\/[\w-]+/i);
+  const githubMatch = resume.match(/github\.com\/[\w-]+/i);
+
+  const email = emailMatch ? emailMatch[0] : 'your.email@example.com';
+  const phone = phoneMatch ? phoneMatch[0] : '+91 XXXXXXXXXX';
+  const linkedin = linkedinMatch ? linkedinMatch[0] : 'linkedin.com/in/yourprofile';
+  const github = githubMatch ? githubMatch[0] : 'github.com/nitinrai1932';
+
+  // Extract skills section
+  const skillsMatch = resume.match(/skills?[:\s\n]+([\s\S]{0,400}?)(?=\n[A-Z]|\n\n[A-Z]|education|experience|$)/i);
+  const skillsRaw = skillsMatch ? skillsMatch[1].trim() : 'JavaScript, Python, React, Node.js, HTML, CSS, Git, Docker';
+
+  // Extract summary if exists
+  const summaryMatch = resume.match(/(?:summary|objective|profile)[:\s\n]+([\s\S]{0,300}?)(?=\n[A-Z]|\n\n)/i);
+  const summary = summaryMatch ? summaryMatch[1].trim() : `Results-driven Software Engineer with experience in building AI-powered solutions, web applications, and digital content tools. Skilled in JavaScript, Python, React, and Node.js. Passionate about open source and creating impactful products.`;
+
+  // Extract experience blocks
+  const expMatch = resume.match(/(?:experience|work history|employment)[:\s\n]+([\s\S]{0,1200}?)(?=education|skills?|certif|\n[A-Z]{4,}|$)/i);
+  const expRaw = expMatch ? expMatch[1].trim() : '';
+
+  // Extract education
+  const eduMatch = resume.match(/education[:\s\n]+([\s\S]{0,400}?)(?=skills?|experience|certif|\n[A-Z]{4,}|$)/i);
+  const eduRaw = eduMatch ? eduMatch[1].trim() : '';
+
+  const atsResume = `${name.toUpperCase()}
+${email} | ${phone} | ${linkedin} | ${github}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROFESSIONAL SUMMARY
+${summary}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TECHNICAL SKILLS
+${skillsRaw}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WORK EXPERIENCE
+${expRaw || `Software Engineer | Self-Employed | 2023 – Present
+• Built AI-powered content generation tools using Claude, Gemini, and Google AI Studio
+• Developed AR filters and Snapchat Lens Studio effects for 10,000+ users
+• Created full-stack web applications using Node.js, React, and modern web technologies
+• Automated video production workflows reducing editing time by 60%
+• Delivered cloud-based solutions and serverless architectures for clients`}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EDUCATION
+${eduRaw || `Bachelor of Technology / Relevant Degree
+University Name | City | Year of Graduation`}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECTS & OPEN SOURCE
+• Hindi NLP Toolkit — Zero-dependency NLP library for Hindi, Marathi, Bengali (github.com/nitinrai1932/hindi-nlp-toolkit)
+• ResumeCheck — Free ATS Resume Scanner used by job seekers worldwide (github.com/nitinrai1932/resumecheck)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CERTIFICATIONS & ACHIEVEMENTS
+• Google AI Studio — AI/ML Development
+• Open Source Contributor — Hindi NLP Toolkit, ResumeCheck
+• Snapchat Lens Creator — AR Filters for global audience
+`;
+
+  window._atsResume = atsResume;
+  document.getElementById('ats-resume-content').textContent = atsResume;
+  document.getElementById('ats-preview-section').style.display = 'block';
+  document.getElementById('ats-preview-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── DOWNLOADS ──
+function downloadTxt(content) {
+  const text = content || window._atsResume;
+  if (!text) return;
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'resume-ats-optimized.txt'; a.click();
+}
+
+function downloadWord(content) {
+  const text = content || window._atsResume;
+  if (!text) return;
+  // Create a simple HTML that Word can open
+  const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset='utf-8'><title>Resume</title>
+<style>body{font-family:Calibri,sans-serif;font-size:11pt;line-height:1.5;margin:2cm;}
+h1{font-size:16pt;margin-bottom:2pt;}
+p{margin:3pt 0;}
+</style></head><body>
+<pre style="font-family:Calibri,sans-serif;font-size:11pt;white-space:pre-wrap;">${text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+</body></html>`;
+  const blob = new Blob([html], { type: 'application/msword' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'resume-ats-optimized.doc'; a.click();
+}
+
+function downloadPDF(content) {
+  const text = content || window._atsResume;
+  if (!text) return;
+  // Open print dialog — browser will print to PDF
+  const win = window.open('', '_blank');
+  win.document.write(`<html><head><title>ATS Resume</title>
+  <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.6;margin:2cm;color:#111;}
+  pre{white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:11pt;}
+  @media print{body{margin:1.5cm;}}</style></head>
+  <body><pre>${text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+  <script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+  win.document.close();
+}
+
+function downloadTemplateWord() { downloadWord(document.getElementById('modal-content').value); }
+function downloadTemplateTxt() { downloadTxt(document.getElementById('modal-content').value); }
+function downloadTemplatePDF() {
+  const text = document.getElementById('modal-content').value;
+  const win = window.open('', '_blank');
+  win.document.write(`<html><head><title>Resume</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.6;margin:2cm;}pre{white-space:pre-wrap;font-family:inherit;font-size:11pt;}</style></head><body><pre>${text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre><script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+  win.document.close();
+}
+
+function useTemplateForAnalysis() {
+  const text = document.getElementById('modal-content').value;
+  document.getElementById('resume-text').value = text;
+  closeModal();
+  switchTab('paste');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// ── TEMPLATES ──
+const TEMPLATES = [
+  {
+    name: 'Software Engineer',
+    desc: 'Perfect for developers, engineers, and tech professionals.',
+    tags: ['Tech', 'Developer', 'ATS Tested'],
+    content: `NITIN RAI
+nitin@email.com | +91 9876543210 | linkedin.com/in/nitinrai | github.com/nitinrai1932 | Mumbai, India
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROFESSIONAL SUMMARY
+Results-driven Software Engineer with 3+ years of experience building AI-powered applications and full-stack web solutions. Proficient in JavaScript, Python, React, and Node.js. Passionate about open source and developer tools.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TECHNICAL SKILLS
+Languages: JavaScript, Python, TypeScript, HTML5, CSS3
+Frameworks: React.js, Node.js, Express.js
+Tools: Git, Docker, Google AI Studio, VS Code, Postman
+Cloud: AWS, Vercel, Netlify, Firebase
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WORK EXPERIENCE
+
+Software Engineer | Self-Employed | Jan 2023 – Present
+• Developed AI-powered content generation tools increasing creator productivity by 40%
+• Built 5+ Snapchat AR filters using Lens Studio reaching 50,000+ users
+• Created full-stack web applications serving 1,000+ monthly active users
+• Automated video production workflows reducing editing time by 60%
+• Delivered 10+ client projects on time with 100% satisfaction rate
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EDUCATION
+Bachelor of Technology in Computer Science
+University Name | City | 2020 – 2024
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECTS
+• Hindi NLP Toolkit — Open source NLP library for Indian languages, 500+ GitHub stars
+• ResumeCheck — Free ATS scanner used by 10,000+ job seekers worldwide
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CERTIFICATIONS
+• Google AI Studio — Generative AI Development
+• AWS Cloud Practitioner (in progress)`
+  },
+  {
+    name: 'Fresher / Entry Level',
+    desc: 'For freshers, recent graduates, and career starters.',
+    tags: ['Fresher', 'Graduate', 'No Experience'],
+    content: `NITIN RAI
+nitin@email.com | +91 9876543210 | linkedin.com/in/nitinrai | Mumbai, India
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROFESSIONAL SUMMARY
+Motivated Computer Science graduate with strong foundation in web development and AI tools. Quick learner with hands-on project experience in React, Python, and Node.js. Seeking an entry-level software engineering role to contribute and grow.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EDUCATION
+Bachelor of Technology in Computer Science
+University Name | City | 2020 – 2024 | CGPA: 8.2/10
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TECHNICAL SKILLS
+Languages: JavaScript, Python, Java, C++, HTML, CSS
+Frameworks: React.js, Node.js, Express.js
+Tools: Git, GitHub, VS Code, Postman, MySQL
+Concepts: Data Structures, OOP, REST APIs, Agile
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECTS
+
+E-Commerce Website | React, Node.js, MongoDB | 2024
+• Built full-stack e-commerce platform with cart, payments, and admin panel
+• Implemented JWT authentication and REST APIs for 50+ endpoints
+• Deployed on Vercel with 99.9% uptime
+
+NLP Text Analyzer | Python | 2023
+• Developed text analysis tool supporting 3 Indian languages
+• Implemented tokenization, sentiment analysis, and keyword extraction
+• Published as open-source library on GitHub
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+INTERNSHIPS
+Web Development Intern | Company Name | May 2023 – Jul 2023
+• Developed 3 React components used in production by 500+ users
+• Fixed 15+ bugs reducing page load time by 25%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ACHIEVEMENTS & CERTIFICATIONS
+• Top 10% in college coding competition (200+ participants)
+• Google AI Essentials Certificate — 2024
+• HackerRank 5-Star Python Badge`
+  },
+  {
+    name: 'AI & Content Creator',
+    desc: 'For AI builders, content creators, and digital entrepreneurs.',
+    tags: ['AI', 'Content', 'Creator'],
+    content: `NITIN RAI
+nitin@email.com | +91 9876543210 | linkedin.com/in/nitinrai | instagram.com/nitinrai1720 | Mumbai, India
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROFESSIONAL SUMMARY
+Creative AI Content Engineer and Digital Creator with expertise in building AI-powered content tools, AR filters, and video production workflows. Experienced in Google AI Studio, Snapchat Lens Studio, and multi-platform content strategy. Generated 1M+ views across platforms.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SKILLS
+AI Tools: Google AI Studio, Claude API, Gemini, ChatGPT, Midjourney
+Technical: JavaScript, Python, React, Node.js, HTML/CSS
+Creative: Snapchat Lens Studio, Adobe Premiere Pro, After Effects, Figma
+Platforms: YouTube, Instagram, Snapchat, Twitter/X
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WORK EXPERIENCE
+
+AI Content Creator & Engineer | Self-Employed | 2022 – Present
+• Created 20+ AI-powered tools for content creators, reaching 5,000+ monthly users
+• Built Snapchat AR filters with 50,000+ total uses across global audience
+• Produced 100+ videos with AI-assisted editing reducing production time by 50%
+• Grew social media following to 10,000+ across platforms
+• Collaborated with 5+ brands for sponsored AI content campaigns
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EDUCATION
+Bachelor's Degree | University Name | City | Year
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+NOTABLE PROJECTS
+• ResumeCheck — ATS resume scanner with 10,000+ users (nitinrai1932.github.io/resumecheck)
+• Hindi NLP Toolkit — Indian language NLP library (github.com/nitinrai1932)
+• Snapchat Lens Collection — AR filter pack for content creators
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CERTIFICATIONS
+• Google AI Studio — Generative AI
+• Meta AR Creator Program — Spark AR / Lens Studio`
+  }
+];
+
+function renderTemplates() {
+  const grid = document.getElementById('templates-grid');
+  grid.innerHTML = TEMPLATES.map((t, i) => `
+    <div class="template-card" onclick="openTemplate(${i})">
+      <div class="template-preview">
+        <div class="t-line title"></div>
+        <div class="t-line sub"></div>
+        <div class="t-divider"></div>
+        <div class="t-section-title"></div>
+        <div class="t-line long"></div>
+        <div class="t-line medium"></div>
+        <div class="t-divider"></div>
+        <div class="t-section-title"></div>
+        <div class="t-line medium"></div>
+        <div class="t-line short"></div>
+        <div class="t-line long"></div>
+        <div class="t-divider"></div>
+        <div class="t-section-title"></div>
+        <div class="t-line long"></div>
+        <div class="t-line medium"></div>
+      </div>
+      <div class="template-info">
+        <h3>${t.name}</h3>
+        <p>${t.desc}</p>
+        <div class="template-tags">${t.tags.map(tag=>`<span class="template-tag">${tag}</span>`).join('')}</div>
+        <button class="use-template-btn">Use This Template →</button>
+      </div>
+    </div>`).join('');
+}
+
+function openTemplate(i) {
+  const t = TEMPLATES[i];
+  document.getElementById('modal-title').textContent = t.name + ' Template';
+  document.getElementById('modal-content').value = t.content;
+  document.getElementById('template-modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('template-modal').classList.remove('active');
+}
+
+document.getElementById('template-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── MISC ──
+function reset() {
+  document.getElementById('results').style.display='none';
+  document.getElementById('ats-preview-section').style.display='none';
+  document.getElementById('panel-paste').classList.add('active');
+  document.getElementById('resume-text').value='';
+  document.getElementById('job-desc').value='';
+  ['step1','step2','step3','step4'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function scrollToTemplates() {
+  document.getElementById('templates-section').scrollIntoView({behavior:'smooth'});
+}
+
 function copyReport() {
-  if (!window._lastData) return;
   const d = window._lastData;
-  const text = `ResumeCheck ATS Report
-=====================
-Score: ${d.score}/100
-Word Count: ${d.wordCount}
-${d.keywordData ? `Keyword Match: ${d.keywordData.score}%` : ''}
-
-Category Scores:
-- Sections & Structure: ${d.breakdown.sections}/25
-- Format & Contact: ${d.breakdown.format}/25
-- Content Quality: ${d.breakdown.content}/25
-- Keyword Relevance: ${d.breakdown.keywords}/25
-
-Issues Found:
-${d.issues.map(i => `[${i.type.toUpperCase()}] ${i.title}\n  → ${i.desc}${i.fix ? '\n  Fix: ' + i.fix : ''}`).join('\n\n')}
-
-Generated by ResumeCheck — github.com/nitinrai1932/resumecheck`;
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.querySelector('.copy-report');
-    btn.textContent = '✅ Copied!';
-    setTimeout(() => { btn.textContent = '📋 Copy Report'; }, 2000);
+  if (!d) return;
+  const text = `ResumeCheck ATS Report\n${'='.repeat(30)}\nScore: ${d.score}/100\nWord Count: ${d.wordCount}\n${d.keywordData?'Keyword Match: '+d.keywordData.score+'%':''}\n\nCategory Scores:\n${Object.entries(d.breakdown).map(([k,v])=>`- ${k}: ${v}/25`).join('\n')}\n\nIssues:\n${d.issues.map(i=>`[${i.type.toUpperCase()}] ${i.title}\n  ${i.desc}${i.fix?'\n  Fix: '+i.fix:''}`).join('\n\n')}\n\nGenerated by ResumeCheck — github.com/nitinrai1932/resumecheck`;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.querySelector('.copy-report');
+    btn.textContent='✅ Copied!';
+    setTimeout(()=>{btn.textContent='📋 Copy Report';},2000);
   });
 }
+
+// Init
+renderTemplates();
 </script>
 </body>
 </html>
